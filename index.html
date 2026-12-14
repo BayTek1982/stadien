@@ -92,7 +92,14 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .prog i{display:block;height:100%;background:var(--gold)}
 
 .grp{margin:8px 0 26px}
-.gh{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gh{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0 0 12px;padding:4px 4px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
+.gh:hover h2{color:var(--acc)}
+.gh .chev{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);color:var(--ink);font-size:18px;transition:transform .2s}
+.gh[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.grp.zu{margin-bottom:6px}
+.fold{display:flex;gap:8px;margin-left:auto}
+.fold button{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
+.fold button:hover{border-color:var(--acc);color:var(--acc)}
 .gh h2{font-size:26px;font-weight:800}
 .gh .flag{width:30px;height:20px}
 .gh span{color:var(--mut);font-size:15px}
@@ -211,7 +218,7 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
       <label class="tog"><input type="checkbox" id="onlyNew"> Nur Aufsteiger</label>
       <label class="tog"><input type="checkbox" id="onlySeen"> Nur besuchte</label>
     </div>
-    <div class="status"><span id="count"></span><span id="seencount"></span></div>
+    <div class="status"><span id="count"></span><span class="fold"><button id="openall" type="button">Alle aufklappen</button><button id="closeall" type="button">Alle zuklappen</button></span><span id="seencount"></span></div>
     <div class="prog"><i id="progbar" style="width:0"></i></div>
     <div id="out"></div>
   </main>
@@ -743,6 +750,13 @@ function card(s){
   </article>`;
 }
 
+let closed=new Set();
+try{closed=new Set(JSON.parse(localStorage.getItem('stadien-zu')||'[]'))}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('stadien-zu',JSON.stringify([...closed]))}catch(e){}};
+$('#openall').addEventListener('click',()=>{closed.clear();saveClosed();list();});
+$('#closeall').addEventListener('click',()=>{C.forEach(c=>closed.add(c.k));saveClosed();list();});
+// Beim Klick auf ein Land in der Navigation dieses Land aufklappen
+document.querySelector('nav.tree').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b&&b.dataset.sel!=='all'){const k=b.dataset.sel.slice(2).replace('-n','');const ck=(L[k]&&L[k].ck)||k;if(closed.delete(ck))saveClosed();}},true);
 function list(){
   const q=$('#q').value.trim().toLocaleLowerCase('de');
   const onlyNew=$('#onlyNew').checked,onlySeen=$('#onlySeen').checked;
@@ -758,8 +772,9 @@ function list(){
   if(!r.length){$('#out').innerHTML='<p class="empty">Kein Stadion passt zu dieser Auswahl.</p>';return;}
   $('#out').innerHTML=C.map(c=>{
     const cr=r.filter(s=>L[s.lg].ck===c.k);if(!cr.length)return '';
-    return `<section class="grp"><div class="gh"><span class="flag f-${c.k}"></span><h2>${esc(c.n)}</h2><span>${cr.length} Stadien</span></div>`+
-      c.leagues.filter(l=>sel[0]!=='l'||l.k===sel.slice(2)).map(l=>{const lr=cr.filter(s=>inL(s,l.k));return lr.length?`<h3 class="lh">${isN(l.k)?'National- und Staatsstadien':esc(l.n)+' · 1. Liga'}</h3><div class="grid">${lr.map(card).join('')}</div>`:''}).join('')+'</section>';
+    const zu=closed.has(c.k);
+    return `<section class="grp${zu?' zu':''}"><button class="gh" type="button" data-cc="${c.k}" aria-expanded="${!zu}"><span class="flag f-${c.k}"></span><h2>${esc(c.n)}</h2><span>${cr.length} Stadien</span><span class="chev" aria-hidden="true">▾</span></button>`+
+      (zu?'':c.leagues.filter(l=>sel[0]!=='l'||l.k===sel.slice(2)).map(l=>{const lr=cr.filter(s=>inL(s,l.k));return lr.length?`<h3 class="lh">${isN(l.k)?'National- und Staatsstadien':esc(l.n)+' · 1. Liga'}</h3><div class="grid">${lr.map(card).join('')}</div>`:''}).join(''))+'</section>';
   }).join('');
 }
 
@@ -798,6 +813,8 @@ function toggle(s){const k=keyOf(s);seen.has(k)?seen.delete(k):seen.add(k);save(
 document.querySelector('nav.tree').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;sel=b.dataset.sel;try{localStorage.setItem('stadien-auswahl',sel)}catch(x){}tree();list();});
 ['#q','#sort','#onlyNew','#onlySeen'].forEach(id=>$(id).addEventListener('input',list));
 $('#out').addEventListener('click',e=>{
+  const g=e.target.closest('[data-cc]');
+  if(g){const k=g.dataset.cc;closed.has(k)?closed.delete(k):closed.add(k);saveClosed();list();document.querySelector(`[data-cc="${k}"]`)?.focus();return;}
   const t=e.target.closest('[data-seen]');
   if(t){toggle(D.find(s=>s.id===t.dataset.seen));list();return;}
   const o=e.target.closest('[data-id]');
