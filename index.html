@@ -163,19 +163,18 @@ dialog::backdrop{background:#000b}
 .db{padding:18px 22px 22px;display:grid;gap:14px}
 .dbox{position:relative}
 @media(min-width:1000px){
- dialog{max-width:min(1400px,96vw);max-height:92vh}
- .dbox{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);align-items:stretch}
- .dimg{aspect-ratio:3/2;height:auto;align-self:stretch}
- .dimg[hidden]+.db{grid-column:1/-1}
- .db{padding:30px 32px;align-content:start;overflow:auto;max-height:100%;gap:16px}
+ dialog{max-width:min(1120px,94vw);max-height:94vh}
+ .dimg{aspect-ratio:auto;height:min(60vh,680px)}
+ .db{padding:24px 32px 30px;gap:16px}
  .db h3{font-size:38px;padding-right:40px}
  .db .sub2{font-size:17px}
- dialog .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
  dialog .facts b{font-size:26px}
  dialog .info div{font-size:16px}
  dialog .note{font-size:17px;line-height:1.6}
  .dimg small{font-size:12px}
 }
+
 .db h3{font-size:30px;font-weight:800}
 .db .sub2{color:var(--mut);margin-top:-8px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
