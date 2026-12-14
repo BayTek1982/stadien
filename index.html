@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><script>/* Zurück zur Kompass-Startseite nur zeigen, wenn man von dort kommt (geteilte Links bleiben eigenständig) */(function(){var h=document.documentElement;try{var k="kompassVonStart";if(/^https:\/\/start\.kompassapps\.de/.test(document.referrer))sessionStorage.setItem(k,"1");if(sessionStorage.getItem(k)!=="1")h.classList.add("ohne-start")}catch(e){h.classList.add("ohne-start")}})();</script><style>.ohne-start a[href^="https://start.kompassapps.de"]{display:none!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stadien der ersten Ligen</title>
@@ -151,9 +151,10 @@ dialog::backdrop{background:#000b}
 footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.cap .t i,.rk .t i,.prog i{transition:width .4s}}
 </style>
+<style id="kz-zurueck-css">.kz-zurueck{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font:700 13px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:inherit;text-decoration:none;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:10px;padding:8px 12px;margin-right:10px;background:color-mix(in srgb,currentColor 6%,transparent);white-space:nowrap}@media (max-width:460px){.kz-zurueck .kzt{display:none}.kz-zurueck{padding:8px 11px;margin-right:6px}}.kz-zurueck.frei{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:99999;color:#fff;background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.3);backdrop-filter:blur(6px);padding:6px 10px;font-size:12px}</style>
 </head>
 <body>
-<header>
+<header><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;padding-top:12px"><a class="kz-zurueck" href="https://start.kompassapps.de" aria-label="Zurück zur Startseite">‹<span class="kzt"> Zurück</span></a><span class="thema" style="margin-left:auto"></span></div>
   <div class="wrap hero">
     <div>
       <h1>Stadien der ersten Ligen</h1>
@@ -551,5 +552,6 @@ tree();list();ranks();
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script src="kompass-farben.js"></script>
 </body>
 </html>
