@@ -144,6 +144,21 @@ dialog::backdrop{background:#000b}
 .dimg small{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;max-width:90%}
 .dimg small a{color:#fff}
 .db{padding:18px 22px 22px;display:grid;gap:14px}
+.dbox{position:relative}
+@media(min-width:1000px){
+ dialog{max-width:min(1180px,94vw);max-height:90vh}
+ .dbox{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:min(620px,88vh)}
+ .dimg{aspect-ratio:auto;height:100%;min-height:100%}
+ .dimg[hidden]+.db{grid-column:1/-1}
+ .db{padding:30px 32px;align-content:start;overflow:auto;max-height:90vh;gap:16px}
+ .db h3{font-size:38px;padding-right:40px}
+ .db .sub2{font-size:17px}
+ dialog .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog .facts b{font-size:26px}
+ dialog .info div{font-size:16px}
+ dialog .note{font-size:17px;line-height:1.6}
+ .dimg small{font-size:12px}
+}
 .db h3{font-size:30px;font-weight:800}
 .db .sub2{color:var(--mut);margin-top:-8px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -223,7 +238,7 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
   </div>
 </footer>
 
-<dialog id="dlg" aria-labelledby="dt"><div style="position:relative">
+<dialog id="dlg" aria-labelledby="dt"><div class="dbox">
   <button class="x" id="dx" aria-label="Schließen">×</button>
   <div class="dimg" id="dimg"></div>
   <div class="db">
