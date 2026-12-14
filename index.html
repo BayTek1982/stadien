@@ -60,6 +60,9 @@ nav.tree h2{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0;pad
 .f-es{background:linear-gradient(#aa151b 25%,#f1bf00 0 75%,#aa151b 0)}
 .f-it{background:linear-gradient(90deg,#009246 33.3%,#fff 0 66.6%,#ce2b37 0)}
 .f-fr{background:linear-gradient(90deg,#002395 33.3%,#fff 0 66.6%,#ed2939 0)}
+.f-nl{background:linear-gradient(#ae1c28 33.3%,#fff 0 66.6%,#21468b 0)}
+.f-be{background:linear-gradient(90deg,#000 33.3%,#fdda24 0 66.6%,#ef3340 0)}
+.f-pt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400' preserveAspectRatio='none'%3E%3Cpath fill='%23046a38' d='M0 0h240v400H0z'/%3E%3Cpath fill='%23da291c' d='M240 0h360v400H240z'/%3E%3Cg fill='none' stroke='%23ffe000' stroke-width='12'%3E%3Ccircle cx='240' cy='200' r='100'/%3E%3Cellipse cx='240' cy='200' rx='100' ry='34'/%3E%3Cellipse cx='240' cy='200' rx='34' ry='100'/%3E%3C/g%3E%3Cpath fill='%23da291c' d='M188 136h104v74a52 52 0 0 1-104 0z'/%3E%3Cpath fill='%23fff' d='M202 150h76v60a38 38 0 0 1-76 0z'/%3E%3Cg fill='%23003399'%3E%3Ccircle cx='240' cy='168' r='9'/%3E%3Ccircle cx='220' cy='190' r='9'/%3E%3Ccircle cx='240' cy='190' r='9'/%3E%3Ccircle cx='260' cy='190' r='9'/%3E%3Ccircle cx='240' cy='212' r='9'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%}
 .f-all{background:conic-gradient(var(--acc) 0 25%,var(--new) 0 50%,var(--gold) 0 75%,var(--mut) 0)}
 @media(max-width:900px){
  nav.tree{position:static;padding:8px;display:grid;gap:6px}
@@ -85,6 +88,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .gh h2{font-size:26px;font-weight:800}
 .gh .flag{width:30px;height:20px}
 .gh span{color:var(--mut);font-size:15px}
+.grid+.lh{margin-top:24px}
 .lh{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 10px;display:flex;gap:8px;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -158,7 +162,7 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
   <div class="wrap hero">
     <div>
       <h1>Stadien der ersten Ligen</h1>
-      <p>Alle Spielstätten der ersten Ligen in Deutschland, der Türkei, England, Spanien, Italien und Frankreich – Saison 2026/27 – dazu die großen National- und Staatsstadien. Nach Land und Liga sortiert, mit Steckbrief zu jedem Stadion.</p>
+      <p>Alle Spielstätten der ersten Ligen in Deutschland, der Türkei, England, Spanien, Italien, Frankreich, den Niederlanden, Portugal und Belgien – Saison 2026/27 – dazu die großen National- und Staatsstadien. Nach Land und Liga sortiert, mit Steckbrief zu jedem Stadion.</p>
       <div class="nums" id="nums"></div>
     </div>
     <div class="mosaic" id="mosaic"></div>
@@ -233,11 +237,14 @@ const C=[
 {k:'en',n:'England',leagues:[{k:'en',n:'Premier League'},{k:'en-n',n:'Nationalstadien'}]},
 {k:'es',n:'Spanien',leagues:[{k:'es',n:'LaLiga'},{k:'es-n',n:'Nationalstadien'}]},
 {k:'it',n:'Italien',leagues:[{k:'it',n:'Serie A'},{k:'it-n',n:'Nationalstadien'}]},
-{k:'fr',n:'Frankreich',leagues:[{k:'fr',n:'Ligue 1'},{k:'fr-n',n:'Nationalstadien'}]}];
+{k:'fr',n:'Frankreich',leagues:[{k:'fr',n:'Ligue 1'},{k:'fr-n',n:'Nationalstadien'}]},
+{k:'nl',n:'Niederlande',leagues:[{k:'nl',n:'Eredivisie'},{k:'nl-n',n:'Nationalstadien'}]},
+{k:'pt',n:'Portugal',leagues:[{k:'pt',n:'Liga Portugal'},{k:'pt-n',n:'Nationalstadien'}]},
+{k:'be',n:'Belgien',leagues:[{k:'be',n:'Pro League'},{k:'be-n',n:'Nationalstadien'}]}];
 const L={};C.forEach(c=>c.leagues.forEach(l=>L[l.k]={n:l.n,c:c.n,ck:c.k}));
 const isN=k=>k.endsWith('-n');
 // Stadien eines Ligavereins, die zugleich National- oder Staatsstadion sind
-const NAT=new Set(['Stadio Olimpico','Estadio de La Cartuja']);
+const NAT=new Set(['Stadio Olimpico','Estadio de La Cartuja','Johan Cruijff ArenA','De Kuip']);
 
 // [Liga, Verein(e), Stadion, Stadt, Kapazität, Eröffnet, Aufsteiger, Notiz]
 const D=[
@@ -364,10 +371,81 @@ const D=[
 ['en-n','Englische Nationalmannschaft · Pokalendspiele','Wembley Stadium','London',90000,2007,0,'Nationalstadion Englands im Besitz des Fußballverbands FA. Der 133 Meter hohe Bogen ist von weit her zu sehen; größtes Stadion Großbritanniens.'],
 ['es-n','Leichtathletik, Konzerte, Länderspiele','Estadi Olímpic Lluís Companys','Barcelona',55926,1929,0,'Gehört der Stadt Barcelona. Auf dem Montjuïc für die Weltausstellung 1929 gebaut und für Olympia 1992 umgebaut.'],
 ['fr-n','Französische Nationalmannschaft · Rugby','Stade de France','Saint-Denis',80698,1998,0,'Nationalstadion Frankreichs für Fußball und Rugby, gebaut für die WM 1998. Größtes Stadion Frankreichs.']
+,
+['nl','Ajax','Johan Cruijff ArenA','Amsterdam',55865,1996,0,'Erstes Stadion Europas mit schließbarem Dach; zugleich Nationalstadion der Niederlande.'],
+['nl','PSV','Philips Stadion','Eindhoven',35000,1910,0,'Seit über 100 Jahren am selben Ort, mitten in der Stadt.'],
+['nl','Feyenoord','De Kuip','Rotterdam',47500,1937,0,'Offiziell Stadion Feijenoord; berühmt für seine steilen, schwebenden Ränge und das niederländische Pokalfinale.'],
+['nl','AZ','AFAS Stadion','Alkmaar',19478,2006,0,'2019 stürzte bei Sturm ein Teil des Dachs ein; danach neu gebaut.'],
+['nl','FC Twente','De Grolsch Veste','Enschede',30205,1998,0,'Nach Umbauten fast doppelt so groß wie bei der Eröffnung.'],
+['nl','FC Utrecht','Stadion Galgenwaard','Utrecht',23750,1936,0,'Ende der 1970er Jahre komplett neu aufgebaut.'],
+['nl','NEC Nijmegen','Goffertstadion','Nijmegen',12650,1939,0,'Liegt im Goffertpark, ursprünglich als Arbeitsbeschaffung gebaut.'],
+['nl','Go Ahead Eagles','De Adelaarshorst','Deventer',10000,1920,0,'Eines der ältesten Stadien der Liga, eng und stimmungsvoll.'],
+['nl','SC Heerenveen','Abe Lenstra Stadion','Heerenveen',26100,1994,0,'Benannt nach dem friesischen Fußballidol Abe Lenstra.'],
+['nl','Sparta Rotterdam','Sparta Stadion Het Kasteel','Rotterdam',11026,1916,0,'Die Haupttribüne sieht aus wie eine Burg – daher „Het Kasteel“.'],
+['nl','Fortuna Sittard','Fortuna Sittard Stadion','Sittard',12000,1999,0,'Liegt nahe der deutschen Grenze.'],
+['nl','FC Groningen','Euroborg','Groningen',22550,2006,0,'Im Gebäude sind auch Kino, Supermarkt und Schule untergebracht.'],
+['nl','PEC Zwolle','MAC³PARK Stadion','Zwolle',14000,2009,0,'Moderner Neubau am Stadtrand von Zwolle.'],
+['nl','Excelsior Rotterdam','Van Donge & De Roo Stadion','Rotterdam',4500,1902,0,'Kleinstes Stadion der Eredivisie, bekannt als Woudestein.'],
+['nl','Telstar','BUKO Stadion','Velsen-Zuid',5338,1948,0,'Telstar spielt erst seit 2025 wieder in der Eredivisie.'],
+['nl','ADO Den Haag','Werktalent Stadion','Den Haag',15000,2007,1,'ADO kehrt als Meister der Eerste Divisie nach fünf Jahren zurück.'],
+['nl','SC Cambuur','Kooi Stadion','Leeuwarden',15000,2023,1,'Neubau in Leeuwarden; Cambuur stieg als Zweiter auf.'],
+['nl','Willem II','Koning Willem II Stadion','Tilburg',15220,1995,1,'Willem II steigt als Dritter der Eerste Divisie direkt wieder auf.'],
+
+['pt','Benfica','Estádio da Luz','Lissabon',68100,2003,0,'Größtes Stadion Portugals. Vor Spielen kreist der Adler Vitória durchs Stadion.'],
+['pt','FC Porto','Estádio do Dragão','Porto',50033,2003,0,'Für die EM 2004 gebaut; dort fand das Eröffnungsspiel statt.'],
+['pt','Sporting CP','Estádio José Alvalade','Lissabon',52095,2003,0,'Die bunten Sitze sollen auch bei halbleerem Stadion volle Ränge vortäuschen.'],
+['pt','SC Braga','Estádio Municipal de Braga','Braga',30286,2003,0,'In einen Steinbruch gebaut – hinter einem Tor ist nur Fels.'],
+['pt','Vitória Guimarães','Estádio D. Afonso Henriques','Guimarães',30029,1965,0,'Benannt nach dem ersten König Portugals, der aus Guimarães stammt.'],
+['pt','Gil Vicente','Estádio Cidade de Barcelos','Barcelos',12046,2004,0,'Moderne Arena im Norden Portugals.'],
+['pt','Famalicão','Estádio Municipal de Famalicão','Vila Nova de Famalicão',5186,1952,0,'Kleines, kompaktes Stadion in Nordportugal.'],
+['pt','Moreirense','Estádio Comendador Joaquim de Almeida Freitas','Moreira de Cónegos',6150,2002,0,'Im kleinen Ort Moreira de Cónegos bei Guimarães.'],
+['pt','Rio Ave','Estádio dos Arcos','Vila do Conde',5300,1984,0,'Benannt nach dem nahen Aquädukt mit seinen Bögen.'],
+['pt','Estoril Praia','Estádio António Coimbra da Mota','Estoril',5094,1939,0,'An der Küste westlich von Lissabon.'],
+['pt','FC Arouca','Estádio Municipal de Arouca','Arouca',5000,2006,0,'Zwischen den Bergen der Region Arouca.'],
+['pt','Casa Pia','Estádio Municipal de Rio Maior','Rio Maior',7000,0,0,'Ausweichstadion: Das eigene Stadion in Lissabon erfüllt die Liga-Vorgaben nicht.'],
+['pt','Santa Clara','Estádio de São Miguel','Ponta Delgada',12500,1930,0,'Auf den Azoren – mitten im Atlantik.'],
+['pt','CD Nacional','Estádio da Madeira','Funchal',5200,0,0,'Hoch über Funchal am Berghang von Choupana auf Madeira.'],
+['pt','Estrela da Amadora','Estádio José Gomes','Amadora',9288,1957,0,'Im Großraum Lissabon.'],
+['pt','FC Alverca','Complexo Desportivo FC Alverca','Alverca do Ribatejo',6932,0,0,'Alverca spielt seit 2025 wieder erstklassig.'],
+['pt','Marítimo','Estádio do Marítimo','Funchal',10600,2016,1,'Neu gebaut am Ort des alten Barreiros. Marítimo ist Meister der Liga Portugal 2.'],
+['pt','Académico de Viseu','Estádio Municipal do Fontelo','Viseu',6912,0,1,'Académico stieg als Zweiter der Liga Portugal 2 auf.'],
+
+['be','Club Brugge · Cercle Brugge','Jan Breydel Stadion','Brügge',29042,1975,0,'Von beiden Brügger Klubs geteilt; ein Neubau ist seit Jahren geplant.'],
+['be','RSC Anderlecht','Lotto Park','Brüssel',21500,1917,0,'Offiziell Constant-Vanden-Stock-Stadion, im Brüsseler Stadtteil Anderlecht.'],
+['be','Royal Antwerp FC','Bosuilstadion','Antwerpen',21000,1923,0,'Heimat des ältesten Vereins Belgiens (Matrikel Nummer 1).'],
+['be','Standard Lüttich','Stade Maurice Dufrasne','Lüttich',30023,1909,0,'Wegen seines Stadtteils nur „Sclessin“ genannt; gilt als Hexenkessel.'],
+['be','KRC Genk','Cegeka Arena','Genk',24956,1999,0,'Im früheren Bergbaugebiet Limburg.'],
+['be','KAA Gent','Planet Group Arena','Gent',20000,2013,0,'Erstes modernes Stadion Belgiens nach UEFA-Vorgaben.'],
+['be','Royal Charleroi SC','Stade du Pays de Charleroi','Charleroi',14000,1939,0,'EM-Spielort im Jahr 2000.'],
+['be','Union Saint-Gilloise','Stade Joseph Marien','Brüssel',9400,1919,0,'Denkmalgeschütztes Art-déco-Stadion im Duden-Park.'],
+['be','KV Mechelen','AFAS-stadion Achter de Kazerne','Mechelen',16700,0,0,'„Hinter der Kaserne“ – so heißt das Stadion seit über 100 Jahren.'],
+['be','Sint-Truidense VV','Stayen','Sint-Truiden',14600,1927,0,'Hier wurde einer der ersten beheizten Kunstrasen Belgiens verlegt.'],
+['be','SV Zulte Waregem','Regenboogstadion','Waregem',12500,1957,0,'Benannt nach den Regenbogenfarben des früheren Vereins.'],
+['be','OH Leuven','Den Dreef','Leuven',10000,0,0,'Im Süden der Universitätsstadt Leuven.'],
+['be','KVC Westerlo','Het Kuipje','Westerlo',8035,0,0,'Eines der kleinsten Stadien der Liga.'],
+['be','RAAL La Louvière','Easi Arena','La Louvière',8050,0,0,'La Louvière spielt seit 2025 wieder erstklassig.'],
+['be','SK Beveren','Freethiel Stadion','Beveren',8190,0,1,'Beveren kehrt als Zweitliga-Meister nach fünf Jahren zurück.'],
+['be','KV Kortrijk','Guldensporen Stadion','Kortrijk',9399,0,1,'Benannt nach der Sporenschlacht von 1302. Kortrijk ist nach einem Jahr zurück.'],
+['be','Lommel SK','Soevereinstadion','Lommel',8000,0,1,'Lommel gewann das Aufstiegs-Play-off gegen Dender und ist erstmals in der ersten Liga.'],
+
+['pt-n','Pokalfinale · Länderspiele','Estádio Nacional','Oeiras',37593,1944,0,'Staatliches Nationalstadion im Jamor-Park bei Lissabon. Jedes Jahr findet hier das portugiesische Pokalfinale statt.'],
+['be-n','Belgische Nationalmannschaft · Pokalfinale','Koning Boudewijnstadion','Brüssel',50093,1930,0,'Nationalstadion Belgiens, früher Heysel-Stadion. Die Katastrophe beim Europapokal-Finale 1985 führte zum Umbau.']
 ].map(([lg,club,name,city,cap,year,isNew,note],i)=>({id:lg+i,lg,club,name,city,cap,year,isNew:!!isNew,note}));
 
 // Spitzname und Großereignisse
 const X={
+'Johan Cruijff ArenA':['Amsterdam ArenA','EM 2000 und 2021, Champions-League-Finale 1998, Europa-League-Finale 2013'],
+'De Kuip':['Stadion Feijenoord','EM-Finale 2000, jedes Jahr KNVB-Pokalfinale'],
+'Philips Stadion':['','EM 2000, UEFA-Pokal-Finale 2006'],
+'Estádio da Luz':['A Catedral','EM-Finale 2004, Champions-League-Finale 2014 und 2020'],
+'Estádio do Dragão':['','EM 2004 mit Eröffnungsspiel, Champions-League-Finale 2021'],
+'Estádio José Alvalade':['Alvalade','EM 2004, UEFA-Pokal-Finale 2005'],
+'Estádio Municipal de Braga':['A Pedreira','EM 2004'],
+'Estádio D. Afonso Henriques':['','EM 2004'],
+'Estádio Nacional':['Jamor','Europapokal-Finale 1967, jedes Jahr portugiesisches Pokalfinale'],
+'Koning Boudewijnstadion':['Heysel','EM-Finale 1972, Europapokal-Finale 1958, 1966, 1974 und 1985, EM 2000'],
+'Jan Breydel Stadion':['','EM 2000'],
+'Stade Maurice Dufrasne':['Sclessin','EM 2000'],
 'Olympiastadion Berlin':['','Olympia 1936, WM 1974 und 2006 mit Finale, EM-Finale 2024, Champions-League-Finale 2015, jedes Jahr DFB-Pokal-Finale'],
 'Olympiastadion München':['','Olympia 1972, WM-Finale 1974, EM-Finale 1988, Europapokal-Finale 1979, 1993 und 1997'],
 'Wembley Stadium':['Wembley','EM-Finale 2021, Champions-League-Finale 2011, 2013 und 2024, jedes Jahr FA-Cup-Finale; im alten Wembley WM-Finale 1966 und EM-Finale 1996'],
@@ -441,7 +519,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...seen]))}catch(e)
 // Auswahl: 'all', Land 'c:de' oder Liga 'l:de'
 let sel='all';
 try{sel=localStorage.getItem('stadien-auswahl')||'all'}catch(e){}
-if(!/^(all|[cl]:(de|tr|en|es|it|fr))$/.test(sel))sel='all';
+if(!/^(all|c:[a-z]{2}|l:[a-z]{2}(-n)?)$/.test(sel)||(sel!=='all'&&!L[sel.slice(2)]&&!C.some(c=>c.k===sel.slice(2))))sel='all';
 const MAX=Math.max(...D.map(s=>s.cap));
 const nClubs=a=>a.reduce((x,s)=>x+s.club.split(' · ').length,0);
 D.forEach(s=>s.nat=isN(s.lg)||NAT.has(s.name));
@@ -479,7 +557,7 @@ function card(s){
         <span class="cap"><span class="t"><i style="width:${(s.cap/MAX*100).toFixed(1)}%"></i></span><b>${fmt(s.cap)}</b></span>
       </div>
     </button>
-    <div class="row"><span>${s.isNew&&!P[s.name]?'<span class="tag new">Aufsteiger</span> ':''}${s.nat?'<span class="tag nat">Nationalstadion</span> ':''}<span class="tag">seit ${s.year}</span></span>
+    <div class="row"><span>${s.isNew&&!P[s.name]?'<span class="tag new">Aufsteiger</span> ':''}${s.nat?'<span class="tag nat">Nationalstadion</span> ':''}${s.year?`<span class="tag">seit ${s.year}</span>`:''}</span>
       <button class="seenbtn" data-seen="${s.id}" aria-pressed="${v}">${v?'✓ Besucht':'Besucht?'}</button></div>
   </article>`;
 }
@@ -490,7 +568,7 @@ function list(){
   const inSel=s=>sel==='all'||(sel[0]==='c'?L[s.lg].ck===sel.slice(2):inL(s,sel.slice(2)));
   const r=D.filter(s=>inSel(s)&&(!onlyNew||s.isNew)&&(!onlySeen||seen.has(keyOf(s)))&&
     (!q||(s.name+' '+s.club+' '+s.city+' '+L[s.lg].c+' '+L[s.lg].n+' '+(X[s.name]?.[0]||'')).toLocaleLowerCase('de').includes(q)));
-  const f={cap:(a,b)=>b.cap-a.cap,capa:(a,b)=>a.cap-b.cap,old:(a,b)=>a.year-b.year,young:(a,b)=>b.year-a.year,name:(a,b)=>a.name.localeCompare(b.name,'de')}[$('#sort').value];
+  const f={cap:(a,b)=>b.cap-a.cap,capa:(a,b)=>a.cap-b.cap,old:(a,b)=>(a.year||9999)-(b.year||9999),young:(a,b)=>b.year-a.year,name:(a,b)=>a.name.localeCompare(b.name,'de')}[$('#sort').value];
   r.sort(f);
   $('#count').innerHTML=`<b>${r.length}</b> von ${D.length} Stadien`;
   const sc=D.filter(s=>seen.has(keyOf(s))).length;
@@ -522,7 +600,7 @@ function show(s){
   $('#dimg').hidden=!p;
   $('#dt').textContent=s.name;
   $('#ds').textContent=s.club+' · '+s.city+', '+L[s.lg].c;
-  $('#df').innerHTML=[[fmt(s.cap),'Plätze'],[s.year,'eröffnet'],...(rk?[[`${rk}. von ${of}`,'Größe in der Liga']]:[]),[new Date().getFullYear()-s.year+' J.','Alter']]
+  $('#df').innerHTML=[[fmt(s.cap),'Plätze'],...(s.year?[[s.year,'eröffnet']]:[]),...(rk?[[`${rk}. von ${of}`,'Größe in der Liga']]:[]),...(s.year?[[new Date().getFullYear()-s.year+' J.','Alter']]:[])]
     .map(([b,t])=>`<div><b>${esc(b)}</b><span>${t}</span></div>`).join('');
   $('#di').innerHTML=[['Land',L[s.lg].c],[isN(s.lg)?'Art':'Liga',isN(s.lg)?'National- bzw. Staatsstadion':L[s.lg].n+(s.isNew?' (Aufsteiger)':'')+(s.nat?' · auch Nationalstadion':'')],[isN(s.lg)?'Nutzer':'',isN(s.lg)?s.club:''],['Spitzname',x[0]],['Großereignisse',x[1]]]
     .filter(r=>r[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
