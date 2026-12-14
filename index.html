@@ -44,12 +44,20 @@ header{background:#0a0d12;color:#eef2f7;position:relative;overflow:hidden}
 
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;padding-block:24px 10px;align-items:start}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
-nav.tree{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+nav.tree{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
 nav.tree h2{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0;padding:6px 10px}
 .node{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font-weight:600}
 .node:hover{background:var(--panel2)}
 .node[aria-current=true]{background:var(--acc);color:var(--accink)}
 .node .c{margin-left:auto;font-size:13px;font-weight:500;opacity:.75}
+.crow{display:flex;align-items:center;gap:4px}
+.crow .node{flex:1}
+.tg{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:16px;transition:transform .2s}
+.tg:hover{background:var(--panel2);color:var(--ink)}
+.tg[aria-expanded=false]{transform:rotate(-90deg)}
+.navfold{display:flex;gap:6px;padding:0 6px 8px}
+.navfold button{flex:1;min-height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:13px;font-weight:600}
+.navfold button:hover{border-color:var(--acc);color:var(--acc)}
 .sub{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:8px}
 .sub .node{font-weight:500;min-height:40px}
 .sub .node::before{content:"";width:12px;height:9px;border-radius:2px;border:2px solid currentColor;opacity:.6;flex:none}
@@ -77,7 +85,8 @@ nav.tree h2{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0;pad
  nav.tree h2{display:none}
  .tops,.subs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
  .tops .node,.subs .node{flex:none;width:auto;border:1px solid var(--line)}
- .sub{display:none}
+ .sub,.tg,.navfold{display:none!important}
+ .crow{display:contents}
 }
 @media(min-width:901px){.subs{display:none}}
 
@@ -147,17 +156,18 @@ section.band p.lead{color:var(--mut);margin:0 0 18px}
 dialog{border:0;border-radius:18px;padding:0;max-width:min(620px,94vw);width:100%;max-height:92vh;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:#000b}
 .dimg{position:relative;aspect-ratio:16/9;background:var(--panel2)}
-.dimg img{width:100%;height:100%;object-fit:cover}
+.dimg img{width:100%;height:100%;object-fit:contain;background:#0a0d12}
+.dimg{background:#0a0d12}
 .dimg small{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;max-width:90%}
 .dimg small a{color:#fff}
 .db{padding:18px 22px 22px;display:grid;gap:14px}
 .dbox{position:relative}
 @media(min-width:1000px){
- dialog{max-width:min(1180px,94vw);max-height:90vh}
- .dbox{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:min(620px,88vh)}
- .dimg{aspect-ratio:auto;height:100%;min-height:100%}
+ dialog{max-width:min(1400px,96vw);max-height:92vh}
+ .dbox{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);align-items:stretch}
+ .dimg{aspect-ratio:3/2;height:auto;align-self:stretch}
  .dimg[hidden]+.db{grid-column:1/-1}
- .db{padding:30px 32px;align-content:start;overflow:auto;max-height:90vh;gap:16px}
+ .db{padding:30px 32px;align-content:start;overflow:auto;max-height:100%;gap:16px}
  .db h3{font-size:38px;padding-right:40px}
  .db .sub2{font-size:17px}
  dialog .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -722,12 +732,22 @@ $('#mosaic').hidden=!Object.keys(P).length;
 $('#mosaic').innerHTML=['Signal Iduna Park','Santiago Bernabéu','RAMS Park'].map(n=>D.find(s=>s.name===n)).filter(Boolean)
   .map(s=>`<figure>${img(s)}<figcaption>${esc(s.name)}</figcaption></figure>`).join('');
 
+let navOpen=new Set();
+try{navOpen=new Set(JSON.parse(localStorage.getItem('stadien-nav-auf')||'[]'))}catch(e){}
+const saveNav=()=>{try{localStorage.setItem('stadien-nav-auf',JSON.stringify([...navOpen]))}catch(e){}};
+document.querySelector('nav.tree').addEventListener('click',e=>{
+  const g=e.target.closest('[data-tg]');
+  if(g){e.stopPropagation();const k=g.dataset.tg;navOpen.has(k)?navOpen.delete(k):navOpen.add(k);saveNav();tree();document.querySelector(`[data-tg="${k}"]`)?.focus();return;}
+  const a=e.target.closest('[data-navall]');
+  if(a){e.stopPropagation();navOpen=a.dataset.navall==='1'?new Set(C.map(c=>c.k)):new Set();saveNav();tree();}
+},true);
 function tree(){
   const node=(id,flag,label,count)=>`<button class="node" data-sel="${id}" aria-current="${sel===id}">${flag?`<span class="flag f-${flag}"></span>`:''}${esc(label)}<span class="c">${count}</span></button>`;
   const curC=sel==='all'?null:(sel[0]==='c'?sel.slice(2):L[sel.slice(2)].ck);
-  $('#tree').innerHTML=node('all','all','Alle Länder',D.length)+C.map(c=>{
+  $('#tree').innerHTML=`<div class="navfold"><button type="button" data-navall="1">Alle auf</button><button type="button" data-navall="0">Alle zu</button></div>`+node('all','all','Alle Länder',D.length)+C.map(c=>{
     const n=D.filter(s=>L[s.lg].ck===c.k).length;
-    return node('c:'+c.k,c.k,c.n,n)+`<div class="sub">${c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join('')}</div>`}).join('');
+    const auf=navOpen.has(c.k)||c.k===curC;
+    return `<div class="crow">${node('c:'+c.k,c.k,c.n,n)}<button class="tg" type="button" data-tg="${c.k}" aria-expanded="${auf}" aria-label="${esc(c.n)} ${auf?'zuklappen':'aufklappen'}">▾</button></div><div class="sub"${auf?'':' hidden'}>${c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join('')}</div>`}).join('');
   const c=C.find(c=>c.k===curC);
   $('#subs').innerHTML=c?node('c:'+c.k,'','Alle Ligen',D.filter(s=>L[s.lg].ck===c.k).length)+c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join(''):'';
   $('#subs').hidden=!c;
