@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stadien der ersten Ligen</title>
+<meta name="claude:search" content="Eine Stadion-App mit Fotos aller Spielstätten der ersten Ligen in Deutschland, der Türkei, England, Spanien, Italien und Frankreich für die Saison 2026/27. Man wählt Land und Liga wie Ordner, sucht nach Verein oder Stadt, öffnet Steckbriefe mit Kapazität, Baujahr, Spitzname und Großereignissen und hakt besuchte Stadien ab wie ein Groundhopper. Dunkles Design mit blauem Akzent.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f9,#0a0d12);--panel:light-dark(#ffffff,#141922);--panel2:light-dark(#eef1f5,#1b212c);
+--ink:light-dark(#0a0d12,#eef2f7);--mut:light-dark(#566173,#94a1b3);--line:light-dark(#dde2ea,#252d3a);
+--acc:light-dark(#1f6fe0,#4c9aff);--accink:#fff;--new:light-dark(#d9443f,#f0605d);--gold:#f5c542}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+
+header{background:#0a0d12;color:#eef2f7;position:relative;overflow:hidden}
+.hero:has(.mosaic[hidden]){grid-template-columns:minmax(0,1fr)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center;padding-block:34px}
+.hero h1{font-size:clamp(36px,5.4vw,54px);font-weight:800}
+.hero p{margin:12px 0 0;color:#aeb9c8;max-width:46ch}
+.nums{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:22px}
+.nums div{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.nums span{display:block;font-size:14px;font-weight:500;color:#aeb9c8;margin-top:6px;letter-spacing:0}
+.mosaic{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;aspect-ratio:16/10}
+.mosaic figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#1b212c}
+.mosaic figure:first-child{grid-row:span 2}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font-size:13px;font-weight:600;background:linear-gradient(transparent,#000b)}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}.mosaic{order:-1}}
+
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;padding-block:24px 10px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+nav.tree{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+nav.tree h2{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:0;padding:6px 10px}
+.node{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font-weight:600}
+.node:hover{background:var(--panel2)}
+.node[aria-current=true]{background:var(--acc);color:var(--accink)}
+.node .c{margin-left:auto;font-size:13px;font-weight:500;opacity:.75}
+.sub{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:8px}
+.sub .node{font-weight:500;min-height:40px}
+.sub .node::before{content:"";width:12px;height:9px;border-radius:2px;border:2px solid currentColor;opacity:.6;flex:none}
+.flag{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0003}
+.f-de{background:linear-gradient(#000 33.3%,#dd0000 0 66.6%,#ffce00 0)}
+.f-tr{background:#e30a17 radial-gradient(circle at 42% 50%,#fff 0 22%,transparent 23%)}
+.f-en{background:linear-gradient(90deg,transparent 42%,#ce1124 0 58%,transparent 0),linear-gradient(transparent 38%,#ce1124 0 62%,transparent 0),#fff}
+.f-es{background:linear-gradient(#aa151b 25%,#f1bf00 0 75%,#aa151b 0)}
+.f-it{background:linear-gradient(90deg,#009246 33.3%,#fff 0 66.6%,#ce2b37 0)}
+.f-fr{background:linear-gradient(90deg,#002395 33.3%,#fff 0 66.6%,#ed2939 0)}
+.f-all{background:conic-gradient(var(--acc) 0 25%,var(--new) 0 50%,var(--gold) 0 75%,var(--mut) 0)}
+@media(max-width:900px){
+ nav.tree{position:static;padding:8px;display:grid;gap:6px}
+ nav.tree h2{display:none}
+ .tops,.subs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+ .tops .node,.subs .node{flex:none;width:auto;border:1px solid var(--line)}
+ .sub{display:none}
+}
+@media(min-width:901px){.subs{display:none}}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+#q{flex:1 1 220px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;padding:0 4px}
+.tog input{min-height:auto;width:20px;height:20px;accent-color:var(--acc)}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--mut);margin-bottom:6px;font-size:15px}
+.status b{color:var(--ink)}
+.prog{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--gold)}
+
+.grp{margin:8px 0 26px}
+.gh{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.gh h2{font-size:26px;font-weight:800}
+.gh .flag{width:30px;height:20px}
+.gh span{color:var(--mut);font-size:15px}
+.lh{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.seen{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.open{all:unset;cursor:pointer;display:flex;flex-direction:column}
+.open:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.ph{position:relative;aspect-ratio:16/9;background:var(--panel2)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .tag{position:absolute;top:10px;left:10px}
+.ph.none{display:grid;place-items:center;color:var(--mut);font-size:13px}
+.body{padding:12px 14px 4px;display:grid;gap:4px}
+.body h3{font-size:19px;font-weight:700}
+.meta{font-size:14px;color:var(--mut)}
+.cap{display:flex;align-items:center;gap:10px;margin-top:4px}
+.cap .t{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.cap .t i{display:block;height:100%;background:var(--acc)}
+.cap b{font-size:17px;min-width:5ch;text-align:right}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px 12px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--mut)}
+.tag.new{background:var(--new);color:#fff}
+.tag{white-space:nowrap}.row>span{display:flex;flex-wrap:wrap;gap:4px}
+.tag.nat{background:var(--acc);color:#fff}
+.seenbtn{min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600}
+.seen .seenbtn{background:var(--gold);border-color:var(--gold);color:#0a0d12}
+.empty{padding:40px 0;text-align:center;color:var(--mut)}
+
+section.band{padding:34px 0;border-top:1px solid var(--line);margin-top:10px}
+section.band h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:6px}
+section.band p.lead{color:var(--mut);margin:0 0 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.rank{display:grid;gap:9px}
+.rk{display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px 10px;align-items:center}
+.rk .n{font-size:18px;font-weight:800;color:var(--mut);grid-row:span 2}
+.rk .l{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.rk .l b{font-weight:600}
+.rk .t{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.rk .t i{display:block;height:100%;background:var(--acc)}
+.rk.lg .t i{background:var(--gold)}
+
+dialog{border:0;border-radius:18px;padding:0;max-width:min(620px,94vw);width:100%;max-height:92vh;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#000b}
+.dimg{position:relative;aspect-ratio:16/9;background:var(--panel2)}
+.dimg img{width:100%;height:100%;object-fit:cover}
+.dimg small{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;max-width:90%}
+.dimg small a{color:#fff}
+.db{padding:18px 22px 22px;display:grid;gap:14px}
+.db h3{font-size:30px;font-weight:800}
+.db .sub2{color:var(--mut);margin-top:-8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.facts div{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.facts span{font-size:13px;color:var(--mut)}
+.info{display:grid;gap:8px;margin:0}
+.info div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;font-size:15px}
+.info dt{color:var(--mut)}
+.info dd{margin:0}
+.note{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#0a0d12}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:22px;z-index:2}
+
+footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.cap .t i,.rk .t i,.prog i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>Stadien der ersten Ligen</h1>
+      <p>Alle Spielstätten der ersten Ligen in Deutschland, der Türkei, England, Spanien, Italien und Frankreich – Saison 2026/27 – dazu die großen National- und Staatsstadien. Nach Land und Liga sortiert, mit Steckbrief zu jedem Stadion.</p>
+      <div class="nums" id="nums"></div>
+    </div>
+    <div class="mosaic" id="mosaic"></div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="tree" aria-label="Länder und Ligen">
+    <h2>Länder &amp; Ligen</h2>
+    <div class="tops" id="tree"></div>
+    <div class="subs" id="subs"></div>
+  </nav>
+  <main>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Verein, Stadion oder Stadt" aria-label="Suchen">
+      <select id="sort" aria-label="Sortieren">
+        <option value="cap">Größte zuerst</option>
+        <option value="capa">Kleinste zuerst</option>
+        <option value="old">Älteste zuerst</option>
+        <option value="young">Neueste zuerst</option>
+        <option value="name">Stadion A–Z</option>
+      </select>
+      <label class="tog"><input type="checkbox" id="onlyNew"> Nur Aufsteiger</label>
+      <label class="tog"><input type="checkbox" id="onlySeen"> Nur besuchte</label>
+    </div>
+    <div class="status"><span id="count"></span><span id="seencount"></span></div>
+    <div class="prog"><i id="progbar" style="width:0"></i></div>
+    <div id="out"></div>
+  </main>
+</div>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Die zehn größten Stadien</h2>
+      <p class="lead">Camp Nou liegt nach dem Umbau vorn, dahinter Wembley und Bernabéu.</p>
+      <div class="rank" id="top"></div>
+    </div>
+    <div>
+      <h2>Liga-Vergleich</h2>
+      <p class="lead">Durchschnittliche Kapazität je Stadion.</p>
+      <div class="rank" id="leagues"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Kapazitäten sind gerundete Werte nach Vereins- und Ligaangaben und können je nach Wettbewerb abweichen. Stand: Saison 2026/27. Besuchte Stadien werden nur in diesem Browser gespeichert.
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dt"><div style="position:relative">
+  <button class="x" id="dx" aria-label="Schließen">×</button>
+  <div class="dimg" id="dimg"></div>
+  <div class="db">
+    <h3 id="dt"></h3>
+    <div class="sub2" id="ds"></div>
+    <div class="facts" id="df"></div>
+    <dl class="info" id="di"></dl>
+    <p class="note" id="dn"></p>
+    <div class="acts"><button class="btn pri" id="dseen"></button><a class="btn" id="dmap" target="_blank" rel="noopener">Google Maps</a><a class="btn" id="dwiki" target="_blank" rel="noopener">Wikipedia</a></div>
+  </div>
+</div></dialog>
+
+<script>
+{
+// Länder in gewünschter Reihenfolge, darunter die Ligen als Unterordner
+const C=[
+{k:'de',n:'Deutschland',leagues:[{k:'de',n:'Bundesliga'},{k:'de-n',n:'Nationalstadien'}]},
+{k:'tr',n:'Türkei',leagues:[{k:'tr',n:'Süper Lig'},{k:'tr-n',n:'Nationalstadien'}]},
+{k:'en',n:'England',leagues:[{k:'en',n:'Premier League'},{k:'en-n',n:'Nationalstadien'}]},
+{k:'es',n:'Spanien',leagues:[{k:'es',n:'LaLiga'},{k:'es-n',n:'Nationalstadien'}]},
+{k:'it',n:'Italien',leagues:[{k:'it',n:'Serie A'},{k:'it-n',n:'Nationalstadien'}]},
+{k:'fr',n:'Frankreich',leagues:[{k:'fr',n:'Ligue 1'},{k:'fr-n',n:'Nationalstadien'}]}];
+const L={};C.forEach(c=>c.leagues.forEach(l=>L[l.k]={n:l.n,c:c.n,ck:c.k}));
+const isN=k=>k.endsWith('-n');
+// Stadien eines Ligavereins, die zugleich National- oder Staatsstadion sind
+const NAT=new Set(['Stadio Olimpico','Estadio de La Cartuja']);
+
+// [Liga, Verein(e), Stadion, Stadt, Kapazität, Eröffnet, Aufsteiger, Notiz]
+const D=[
+['de','FC Bayern München','Allianz Arena','München',75024,2005,0,'Die Außenhülle aus 2.874 Luftkissen leuchtet bei Heimspielen rot.'],
+['de','Borussia Dortmund','Signal Iduna Park','Dortmund',81365,1974,0,'Größtes Stadion Deutschlands. Die Südtribüne ist mit rund 25.000 Stehplätzen die größte Stehtribüne Europas.'],
+['de','Bayer 04 Leverkusen','BayArena','Leverkusen',30210,1958,0,'Komplett überdacht, seit 2009 als reines Fußballstadion umgebaut.'],
+['de','RB Leipzig','Red Bull Arena','Leipzig',47069,1956,0,'Ins alte Zentralstadion hineingebaut; die historischen Wälle umgeben die Arena bis heute.'],
+['de','Eintracht Frankfurt','Deutsche Bank Park','Frankfurt am Main',58000,1925,0,'Hat ein schließbares Innendach und war WM-Spielort 1974 und 2006.'],
+['de','VfB Stuttgart','MHPArena','Stuttgart',60058,1933,0,'Für die EM 2024 modernisiert, mit neuer Haupttribüne.'],
+['de','SC Freiburg','Europa-Park Stadion','Freiburg',34700,2021,0,'Neubau im Norden der Stadt, ersetzte das alte Dreisamstadion.'],
+['de','1. FSV Mainz 05','MEWA Arena','Mainz',33305,2011,0,'Liegt direkt an der Autobahn A 63 am Stadtrand.'],
+['de','SV Werder Bremen','Weserstadion','Bremen',42100,1947,0,'Direkt an der Weser; das Dach ist mit Solarzellen verkleidet.'],
+['de','Borussia Mönchengladbach','Borussia-Park','Mönchengladbach',54042,2004,0,'Nachfolger des legendären Bökelbergs.'],
+['de','FC Augsburg','WWK Arena','Augsburg',30660,2009,0,'Erstes CO₂-neutrales Stadion der Welt, beheizt mit Erdwärme.'],
+['de','1. FC Union Berlin','Stadion An der Alten Försterei','Berlin',22012,1920,0,'Rund 90 % Stehplätze; 2008 von Fans in Eigenarbeit umgebaut.'],
+['de','TSG Hoffenheim','PreZero Arena','Sinsheim',30150,2009,0,'Liegt direkt an der A 6 zwischen Heidelberg und Heilbronn.'],
+['de','1. FC Köln','RheinEnergieStadion','Köln',50000,1923,0,'An der Stelle des alten Müngersdorfer Stadions; 2004 neu gebaut.'],
+['de','Hamburger SV','Volksparkstadion','Hamburg',57000,1953,0,'Im Altonaer Volkspark, 2000 komplett als Fußballstadion neu errichtet.'],
+['de','FC Schalke 04','Veltins-Arena','Gelsenkirchen',62271,2001,1,'Ausfahrbarer Rasen und schließbares Dach. Schalke kehrt 2026/27 in die Bundesliga zurück.'],
+['de','SV Elversberg','Ursapharm-Arena an der Kaiserlinde','Spiesen-Elversberg',10000,1937,1,'Kleinstes Stadion der Liga, Ausbau läuft. Elversberg spielt 2026/27 zum ersten Mal Bundesliga.'],
+['de','SC Paderborn 07','Home Deluxe Arena','Paderborn',15000,2008,1,'Paderborn setzte sich in der Relegation gegen den VfL Wolfsburg durch.'],
+
+['en','Arsenal','Emirates Stadium','London',60704,2006,0,'Ersetzte 2006 das traditionsreiche Highbury.'],
+['en','Aston Villa','Villa Park','Birmingham',42640,1897,0,'Eines der ältesten Stadien Englands; Ausbau der North Stand geplant.'],
+['en','AFC Bournemouth','Vitality Stadium','Bournemouth',11307,1910,0,'Kleinstes Stadion der Premier League.'],
+['en','Brentford','Gtech Community Stadium','London',17250,2020,0,'Eingeklemmt zwischen drei Bahnlinien im Westen Londons.'],
+['en','Brighton & Hove Albion','American Express Stadium','Brighton',31876,2011,0,'Gebogenes Dach, das an die Hügel der South Downs erinnert.'],
+['en','Chelsea','Stamford Bridge','London',40173,1877,0,'Ältestes Stadion der Liga, eröffnet bereits 1877 als Leichtathletik-Anlage.'],
+['en','Crystal Palace','Selhurst Park','London',25486,1924,0,'Neue Main Stand mit größerer Kapazität ist im Bau.'],
+['en','Everton','Hill Dickinson Stadium','Liverpool',52888,2025,0,'Neubau am Bramley-Moore Dock direkt am Mersey, Nachfolger des Goodison Park.'],
+['en','Fulham','Craven Cottage','London',29589,1896,0,'Liegt direkt an der Themse; die neue Riverside Stand ist fertig.'],
+['en','Leeds United','Elland Road','Leeds',37645,1897,0,'Erweiterung auf rund 53.000 Plätze ist geplant.'],
+['en','Liverpool','Anfield','Liverpool',61276,1884,0,'Berühmt für die Kop-Tribüne und „You’ll Never Walk Alone“.'],
+['en','Manchester City','Etihad Stadium','Manchester',61470,2002,0,'Ursprünglich für die Commonwealth Games 2002 gebaut; North Stand neu ausgebaut.'],
+['en','Manchester United','Old Trafford','Manchester',74197,1910,0,'„Theatre of Dreams“ – größtes Vereinsstadion Englands. Ein Neubau nebenan ist geplant.'],
+['en','Newcastle United','St James’ Park','Newcastle upon Tyne',52264,1892,0,'Liegt mitten in der Innenstadt auf einem Hügel.'],
+['en','Nottingham Forest','City Ground','Nottingham',30404,1898,0,'Am Ufer des Trent, nur wenige hundert Meter von Notts County entfernt.'],
+['en','Sunderland','Stadium of Light','Sunderland',49000,1997,0,'Auf dem Gelände einer ehemaligen Kohlezeche gebaut.'],
+['en','Tottenham Hotspur','Tottenham Hotspur Stadium','London',62850,2019,0,'Ausfahrbarer Rasen; darunter liegt ein Kunstrasen für NFL-Spiele.'],
+['en','Coventry City','Coventry Building Society Arena','Coventry',32609,2005,1,'Coventry ist Meister der Championship und erstmals seit 2001 wieder erstklassig.'],
+['en','Ipswich Town','Portman Road','Ipswich',29673,1884,1,'Ipswich steigt nach einem Jahr Pause direkt wieder auf.'],
+['en','Hull City','MKM Stadium','Hull',25586,2002,1,'Hull gewann das Play-off-Finale gegen Middlesbrough mit 1:0.'],
+
+['es','Real Madrid','Santiago Bernabéu','Madrid',83186,1947,0,'Nach dem Umbau mit Stahlhülle, schließbarem Dach und ausfahrbarem Rasen.'],
+['es','FC Barcelona','Spotify Camp Nou','Barcelona',105000,1957,0,'Seit Ende 2025 wieder bespielt; nach Abschluss des Umbaus mit rund 105.000 Plätzen größtes Stadion Europas.'],
+['es','Atlético Madrid','Riyadh Air Metropolitano','Madrid',70460,2017,0,'Aus dem alten Leichtathletik-Stadion La Peineta entstanden.'],
+['es','Athletic Club','San Mamés','Bilbao',53289,2013,0,'„La Catedral“ – direkt neben dem Vorgängerstadion gebaut.'],
+['es','Real Sociedad','Reale Arena','San Sebastián',39500,1993,0,'Die Laufbahn wurde 2019 entfernt, die Tribünen rücken nah ans Feld.'],
+['es','Real Betis','Estadio de La Cartuja','Sevilla',60000,1999,0,'Übergangsheimat, solange das Benito Villamarín neu gebaut wird.'],
+['es','Sevilla FC','Ramón Sánchez-Pizjuán','Sevilla',43883,1958,0,'Gilt als eines der lautesten Stadien Spaniens.'],
+['es','Valencia CF','Mestalla','Valencia',49430,1923,0,'Ältestes Stadion der Liga mit sehr steilen Tribünen; der Umzug ins Nou Mestalla ist geplant.'],
+['es','Villarreal CF','Estadio de la Cerámica','Villarreal',23500,1923,0,'Fasst fast die halbe Einwohnerzahl der Stadt.'],
+['es','Celta Vigo','Abanca Balaídos','Vigo',24870,1928,0,'Wird Tribüne für Tribüne modernisiert.'],
+['es','CA Osasuna','El Sadar','Pamplona',23576,1967,0,'2021 komplett umgebaut; die Fans sitzen dicht am Spielfeld.'],
+['es','Getafe CF','Coliseum','Getafe',16500,1998,0,'Liegt im Süden des Großraums Madrid.'],
+['es','Rayo Vallecano','Estadio de Vallecas','Madrid',14708,1976,0,'Eine Stirnseite ist ohne Tribüne – dort steht ein Wohnhaus.'],
+['es','RCD Espanyol','RCDE Stadium','Cornellà de Llobregat',40000,2009,0,'Mehrfach als bestes neues Stadion Europas ausgezeichnet.'],
+['es','Deportivo Alavés','Mendizorroza','Vitoria-Gasteiz',19840,1924,0,'Eines der ältesten Stadien in der spanischen Liga.'],
+['es','Elche CF','Martínez Valero','Elche',31388,1976,0,'WM-Spielort 1982.'],
+['es','Levante UD','Ciutat de València','Valencia',26354,1969,0,'Liegt im Norden Valencias, nur wenige Kilometer vom Mestalla.'],
+['es','Racing Santander','El Sardinero','Santander',22222,1988,1,'Racing kehrt als Zweitliga-Meister nach 14 Jahren zurück.'],
+['es','Deportivo La Coruña','Abanca-Riazor','A Coruña',32490,1944,1,'Direkt am Atlantikstrand. Depor ist nach sieben Jahren zurück.'],
+['es','Málaga CF','La Rosaleda','Málaga',30044,1941,1,'Málaga gewann das Play-off-Finale gegen Almería.'],
+
+['it','Inter · AC Milan','San Siro (Giuseppe Meazza)','Mailand',75817,1926,0,'Von beiden Mailänder Klubs geteilt. Die Vereine haben das Stadion gekauft und planen einen Neubau.'],
+['it','AS Roma · Lazio Rom','Stadio Olimpico','Rom',70634,1953,0,'Von beiden Römer Klubs geteilt; Austragungsort der Olympischen Spiele 1960.'],
+['it','Juventus','Allianz Stadium','Turin',41507,2011,0,'Eines der ersten vereinseigenen Stadien Italiens.'],
+['it','SSC Neapel','Stadio Diego Armando Maradona','Neapel',54726,1959,0,'2020 nach Diego Maradona benannt.'],
+['it','Atalanta','Gewiss Stadium','Bergamo',24950,1928,0,'Im laufenden Betrieb Tribüne für Tribüne neu gebaut.'],
+['it','Bologna FC','Renato Dall’Ara','Bologna',36462,1927,0,'Der Marathon-Turm am Eingang ist ein Wahrzeichen.'],
+['it','ACF Fiorentina','Artemio Franchi','Florenz',43147,1931,0,'Architektur-Denkmal von Pier Luigi Nervi; wird umgebaut, deshalb zeitweise weniger Plätze.'],
+['it','Torino FC','Stadio Olimpico Grande Torino','Turin',27958,1933,0,'Nach der 1949 tödlich verunglückten Mannschaft benannt.'],
+['it','Genoa CFC','Luigi Ferraris','Genua',33205,1911,0,'Ältestes noch genutztes Stadion Italiens, typisch englisch ohne Laufbahn.'],
+['it','Udinese','Bluenergy Stadium','Udine',25144,1976,0,'Das markante Bogendach überspannt die Haupttribüne.'],
+['it','Cagliari','Unipol Domus','Cagliari',16416,2017,0,'Übergangsstadion neben dem alten Sant’Elia; ein Neubau ist geplant.'],
+['it','US Lecce','Via del Mare','Lecce',31533,1966,0,'Südlichster Spielort der Serie A.'],
+['it','Parma Calcio','Ennio Tardini','Parma',22352,1923,0,'Liegt mitten in einem Wohnviertel.'],
+['it','Como 1907','Giuseppe Sinigaglia','Como',13602,1927,0,'Direkt am Ufer des Comer Sees.'],
+['it','US Sassuolo','Mapei Stadium – Città del Tricolore','Reggio Emilia',21584,1995,0,'Sassuolo spielt in der Nachbarstadt Reggio Emilia.'],
+['it','Venezia FC','Pier Luigi Penzo','Venedig',11150,1913,1,'Fans erreichen das Stadion auf der Insel Sant’Elena per Boot. Venezia ist Serie-B-Meister.'],
+['it','Frosinone','Benito Stirpe','Frosinone',16227,2017,1,'Vereinseigener Neubau; Frosinone stieg als Zweiter direkt auf.'],
+['it','AC Monza','U-Power Stadium','Monza',16917,1988,1,'Monza setzte sich im Play-off-Finale gegen Catanzaro durch.'],
+
+['fr','Paris Saint-Germain','Parc des Princes','Paris',47929,1972,0,'Die geschwungene Betonschale gilt als Ikone der 70er-Jahre-Architektur.'],
+['fr','Olympique Marseille','Orange Vélodrome','Marseille',67394,1937,0,'Größtes Vereinsstadion Frankreichs, mit wellenförmigem Dach.'],
+['fr','Olympique Lyon','Groupama Stadium','Décines-Charpieu',59186,2016,0,'Vereinseigenes Stadion im Osten Lyons; EM-Spielort 2016.'],
+['fr','AS Monaco','Stade Louis-II','Monaco',16360,1985,0,'Unter dem Spielfeld liegen Parkhaus und Sporthalle.'],
+['fr','LOSC Lille','Decathlon Arena – Stade Pierre-Mauroy','Villeneuve-d’Ascq',50186,2012,0,'Schließbares Dach; eine Spielfeldhälfte lässt sich für Hallenevents anheben.'],
+['fr','RC Lens','Stade Bollaert-Delelis','Lens',38223,1933,0,'Fasst fast so viele Menschen, wie Lens Einwohner hat.'],
+['fr','OGC Nizza','Allianz Riviera','Nizza',36178,2013,0,'Holzkonstruktion mit Solardach.'],
+['fr','Stade Rennes','Roazhon Park','Rennes',29778,1912,0,'„Roazhon“ ist Bretonisch für Rennes.'],
+['fr','RC Straßburg','Stade de la Meinau','Straßburg',32000,1914,0,'Wird bis Ende der 2020er Jahre modernisiert.'],
+['fr','Stade Brest','Stade Francis-Le Blé','Brest',15220,1922,0,'Westlichstes Stadion der Liga; ein Neubau ist geplant.'],
+['fr','FC Toulouse','Stadium de Toulouse','Toulouse',33150,1937,0,'Liegt auf einer Insel in der Garonne.'],
+['fr','AJ Auxerre','Stade de l’Abbé-Deschamps','Auxerre',18541,1918,0,'Benannt nach dem Abbé, der den Verein gründete.'],
+['fr','Angers SCO','Stade Raymond-Kopa','Angers',18752,1912,0,'Nach Frankreichs Weltstar Raymond Kopa benannt, der aus Angers kam.'],
+['fr','Le Havre AC','Stade Océane','Le Havre',25178,2012,0,'Die blaue Kunststoffhülle leuchtet nachts.'],
+['fr','FC Lorient','Stade du Moustoir','Lorient',18970,1959,0,'Liegt mitten in der Stadt nahe dem Hafen.'],
+['fr','Paris FC','Stade Jean-Bouin','Paris',19904,1925,0,'Liegt direkt gegenüber dem Parc des Princes.'],
+['fr','ESTAC Troyes','Stade de l’Aube','Troyes',21684,1924,1,'Troyes ist Meister der Ligue 2.'],
+['fr','Le Mans FC','MMArena','Le Mans',25064,2011,1,'Le Mans kehrt nach 16 Jahren in die Ligue 1 zurück.'],
+
+['tr','Galatasaray','RAMS Park','Istanbul',52280,2011,0,'Berühmt für seinen Lärmpegel – 2011 wurde hier ein Weltrekord gemessen.'],
+['tr','Fenerbahçe','Chobani Stadyumu Fenerbahçe Şükrü Saracoğlu','Istanbul',47834,1908,0,'Auf der asiatischen Seite Istanbuls in Kadıköy.'],
+['tr','Beşiktaş','Tüpraş Stadyumu','Istanbul',42445,2016,0,'Direkt am Bosporus neben dem Dolmabahçe-Palast.'],
+['tr','Trabzonspor','Papara Park','Trabzon',40782,2016,0,'Liegt direkt an der Schwarzmeerküste.'],
+['tr','Başakşehir','Başakşehir Fatih Terim Stadyumu','Istanbul',17156,2014,0,'Nach dem Trainer Fatih Terim benannt.'],
+['tr','Samsunspor','Samsun 19 Mayıs Stadyumu','Samsun',33919,2017,0,'Für die Deaflympics 2017 gebaut.'],
+['tr','Göztepe','Gürsel Aksel Stadyumu','İzmir',19713,2020,0,'Mit Blick auf die Bucht von İzmir.'],
+['tr','Kasımpaşa · Eyüpspor','Recep Tayyip Erdoğan Stadyumu','Istanbul',14234,2005,0,'Heimat von Kasımpaşa; Eyüpspor trägt hier ebenfalls Heimspiele aus.'],
+['tr','Kocaelispor','Kocaeli Stadyumu','İzmit',32710,2018,0,'Moderne Arena am Golf von İzmit.'],
+['tr','Gençlerbirliği','Eryaman Stadyumu','Ankara',20560,2019,0,'Im Westen der Hauptstadt Ankara.'],
+['tr','Konyaspor','Konya Büyükşehir Stadyumu','Konya',42000,2014,0,'Die Fassade erinnert an die Kopfbedeckung der Derwische.'],
+['tr','Alanyaspor','Alanya Oba Stadyumu','Alanya',10130,2011,0,'Kleinstes Stadion der Süper Lig, nahe der Mittelmeerküste.'],
+['tr','Gaziantep FK','Gaziantep Stadyumu','Gaziantep',33502,2017,0,'Nahe der syrischen Grenze im Südosten der Türkei.'],
+['tr','Çaykur Rizespor','Çaykur Didi Stadyumu','Rize',15558,2009,0,'Liegt am Hang zwischen Teeplantagen und Schwarzem Meer.'],
+['tr','Erzurumspor FK','Kazım Karabekir Stadyumu','Erzurum',21374,1968,1,'Auf fast 1.900 m Höhe – höchstgelegenes Stadion aller sechs Ligen. Erzurum ist Meister der 1. Lig.'],
+['tr','Amed SK','Diyarbakır Stadyumu','Diyarbakır',33000,2018,1,'Amedspor spielt 2026/27 zum ersten Mal in der Süper Lig.'],
+['tr','Çorum FK','Çorum Şehir Stadyumu','Çorum',15000,2018,1,'Çorum gewann das Play-off-Finale gegen Esenler Erokspor mit 2:0 und ist erstmals erstklassig.']
+,
+['de-n','Hertha BSC (2. Bundesliga) · DFB-Pokal-Finale','Olympiastadion Berlin','Berlin',74475,1936,0,'Gehört dem Land Berlin. Für die Olympischen Spiele 1936 gebaut, heute Heimat von Hertha BSC und Schauplatz des DFB-Pokal-Finales.'],
+['de-n','Konzerte und Großveranstaltungen','Olympiastadion München','München',63118,1972,0,'Gehört der Stadt München. Das Zeltdach von Behnisch und Frei Otto ist ein Wahrzeichen; bis 2005 spielten hier der FC Bayern und der TSV 1860.'],
+['tr-n','Türkische Nationalmannschaft · Endspiele','Atatürk Olimpiyat Stadı','Istanbul',76761,2002,0,'Größtes Stadion der Türkei, im Besitz des Staates. Schauplatz großer Endspiele wie dem „Wunder von Istanbul“ 2005.'],
+['en-n','Englische Nationalmannschaft · Pokalendspiele','Wembley Stadium','London',90000,2007,0,'Nationalstadion Englands im Besitz des Fußballverbands FA. Der 133 Meter hohe Bogen ist von weit her zu sehen; größtes Stadion Großbritanniens.'],
+['es-n','Leichtathletik, Konzerte, Länderspiele','Estadi Olímpic Lluís Companys','Barcelona',55926,1929,0,'Gehört der Stadt Barcelona. Auf dem Montjuïc für die Weltausstellung 1929 gebaut und für Olympia 1992 umgebaut.'],
+['fr-n','Französische Nationalmannschaft · Rugby','Stade de France','Saint-Denis',80698,1998,0,'Nationalstadion Frankreichs für Fußball und Rugby, gebaut für die WM 1998. Größtes Stadion Frankreichs.']
+].map(([lg,club,name,city,cap,year,isNew,note],i)=>({id:lg+i,lg,club,name,city,cap,year,isNew:!!isNew,note}));
+
+// Spitzname und Großereignisse
+const X={
+'Olympiastadion Berlin':['','Olympia 1936, WM 1974 und 2006 mit Finale, EM-Finale 2024, Champions-League-Finale 2015, jedes Jahr DFB-Pokal-Finale'],
+'Olympiastadion München':['','Olympia 1972, WM-Finale 1974, EM-Finale 1988, Europapokal-Finale 1979, 1993 und 1997'],
+'Wembley Stadium':['Wembley','EM-Finale 2021, Champions-League-Finale 2011, 2013 und 2024, jedes Jahr FA-Cup-Finale; im alten Wembley WM-Finale 1966 und EM-Finale 1996'],
+'Atatürk Olimpiyat Stadı':['','Champions-League-Finale 2005 und 2023'],
+'Estadi Olímpic Lluís Companys':['Montjuïc','Olympia 1992, Ausweichstadion des FC Barcelona 2023 bis 2025'],
+'Stade de France':['','WM-Finale 1998, EM-Finale 2016, Champions-League-Finale 2000, 2006 und 2022, Olympia 2024'],
+'Allianz Arena':['Schlauchboot','WM 2006, EM 2021 und 2024, Champions-League-Finale 2012 und 2025'],
+'Signal Iduna Park':['Westfalenstadion','WM 1974 und 2006, EM 2024'],
+'Red Bull Arena':['','WM 2006, EM 2024'],
+'Deutsche Bank Park':['Waldstadion','WM 1974 und 2006, EM 2024'],
+'MHPArena':['Neckarstadion','WM 1974 und 2006, EM 1988 und 2024'],
+'RheinEnergieStadion':['Müngersdorfer Stadion','WM 2006, EM 2024'],
+'Volksparkstadion':['Volkspark','WM 1974 und 2006, EM 1988 und 2024'],
+'Veltins-Arena':['Arena AufSchalke','WM 2006, EM 2024, Champions-League-Finale 2004'],
+'Stadion An der Alten Försterei':['Försterei',''],
+'Weserstadion':['Weser',''],
+'Old Trafford':['Theatre of Dreams','WM 1966, EM 1996, Champions-League-Finale 2003'],
+'Anfield':['','EM 1996'],
+'Villa Park':['','WM 1966, EM 1996'],
+"St James’ Park":['','EM 1996, Olympia 2012'],
+'Stamford Bridge':['The Bridge',''],
+'Etihad Stadium':['City of Manchester Stadium','Commonwealth Games 2002'],
+'Tottenham Hotspur Stadium':['','NFL-Spiele in London'],
+'Emirates Stadium':['The Emirates',''],
+'Santiago Bernabéu':['','WM-Finale 1982, EM-Finale 1964, Europapokal-Finale 1957, 1969, 1980 und 2010, Copa-Libertadores-Finale 2018'],
+'Spotify Camp Nou':['Camp Nou','WM 1982, Olympia 1992, Europapokal-Finale 1989 und 1999'],
+'Riyadh Air Metropolitano':['Metropolitano','Champions-League-Finale 2019'],
+'San Mamés':['La Catedral','Europa-League-Finale 2025'],
+'Ramón Sánchez-Pizjuán':['','WM 1982, Europapokal-Finale 1986'],
+'Mestalla':['','WM 1982'],
+'Estadio de La Cartuja':['','Europa-League-Finale 2003, EM 2021, viele Pokalendspiele'],
+'Abanca-Riazor':['Riazor','WM 1982'],
+'La Rosaleda':['','WM 1982'],
+'Martínez Valero':['','WM 1982'],
+'Abanca Balaídos':['Balaídos','WM 1982'],
+'San Siro (Giuseppe Meazza)':['La Scala del Calcio','WM 1934 und 1990, Europapokal-Finale 1965, 1970, 2001 und 2016, Eröffnung Olympische Winterspiele 2026'],
+'Stadio Olimpico':['','Olympia 1960, WM-Finale 1990, EM-Finale 1968 und 1980, Europapokal-Finale 1977, 1984, 1996 und 2009'],
+'Stadio Diego Armando Maradona':['San Paolo','WM 1990, EM 1968 und 1980'],
+'Allianz Stadium':['','Europa-League-Finale 2014'],
+'Stadio Olimpico Grande Torino':['Stadio Comunale','Eröffnung Olympische Winterspiele 2006'],
+'Renato Dall’Ara':['','WM 1934 und 1990'],
+'Artemio Franchi':['','WM 1934 und 1990'],
+'Luigi Ferraris':['Marassi','WM 1934 und 1990'],
+'Bluenergy Stadium':['Friuli','WM 1990'],
+'Parc des Princes':['Le Parc','EM-Finale 1984, WM 1998, Olympia 2024'],
+'Orange Vélodrome':['Le Vélodrome','WM 1938 und 1998, EM 1984 und 2016, Olympia 2024'],
+'Groupama Stadium':['Parc OL','EM 2016, Europa-League-Finale 2018, Olympia 2024'],
+'Decathlon Arena – Stade Pierre-Mauroy':['','EM 2016, Olympia 2024'],
+'Stade Bollaert-Delelis':['Bollaert','EM 1984 und 2016, WM 1998'],
+'Allianz Riviera':['','EM 2016, Olympia 2024'],
+'Stade de la Meinau':['La Meinau','WM 1938, EM 1984'],
+'Stadium de Toulouse':['','WM 1938 und 1998, EM 2016'],
+'Stade Louis-II':['','UEFA-Supercup 1998 bis 2012'],
+'Roazhon Park':['','Frauen-WM 2019'],
+'Stade Océane':['','Frauen-WM 2019'],
+'Chobani Stadyumu Fenerbahçe Şükrü Saracoğlu':['Kadıköy','UEFA-Pokal-Finale 2009'],
+'Tüpraş Stadyumu':['Dolmabahçe','UEFA-Supercup 2019'],
+'Konya Büyükşehir Stadyumu':['','Islamische Solidaritätsspiele 2022']};
+
+// Fotos: Datei, Urheber, Lizenz, Commons-Seite, Wikipedia-Artikel
+const P={};
+
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('de-DE');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='stadien-besucht-v1';
+let seen=new Set();
+try{seen=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const keyOf=s=>s.lg+'|'+s.name;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...seen]))}catch(e){}};
+// Auswahl: 'all', Land 'c:de' oder Liga 'l:de'
+let sel='all';
+try{sel=localStorage.getItem('stadien-auswahl')||'all'}catch(e){}
+if(!/^(all|[cl]:(de|tr|en|es|it|fr))$/.test(sel))sel='all';
+const MAX=Math.max(...D.map(s=>s.cap));
+const nClubs=a=>a.reduce((x,s)=>x+s.club.split(' · ').length,0);
+D.forEach(s=>s.nat=isN(s.lg)||NAT.has(s.name));
+const inL=(s,k)=>s.lg===k||(isN(k)&&s.nat&&L[s.lg].ck===L[k].ck);
+const clubsOf=a=>a.filter(s=>!isN(s.lg));
+const rankIn={};C.forEach(c=>c.leagues.filter(l=>!isN(l.k)).forEach(l=>D.filter(s=>s.lg===l.k).sort((a,b)=>b.cap-a.cap).forEach((s,i,a)=>rankIn[s.id]=[i+1,a.length])));
+const img=(s,cls)=>P[s.name]?`<img src="${esc(P[s.name][0])}" alt="${esc(s.name)}" loading="lazy" decoding="async">`:'';
+
+$('#nums').innerHTML=[[D.length,'Stadien'],[nClubs(clubsOf(D)),'Vereine'],[C.length,'Länder'],[fmt(D.reduce((a,s)=>a+s.cap,0)),'Plätze']]
+  .map(([v,l])=>`<div>${v}<span>${l}</span></div>`).join('');
+$('#mosaic').hidden=!Object.keys(P).length;
+$('#mosaic').innerHTML=['Signal Iduna Park','Santiago Bernabéu','RAMS Park'].map(n=>D.find(s=>s.name===n)).filter(Boolean)
+  .map(s=>`<figure>${img(s)}<figcaption>${esc(s.name)}</figcaption></figure>`).join('');
+
+function tree(){
+  const node=(id,flag,label,count)=>`<button class="node" data-sel="${id}" aria-current="${sel===id}">${flag?`<span class="flag f-${flag}"></span>`:''}${esc(label)}<span class="c">${count}</span></button>`;
+  const curC=sel==='all'?null:(sel[0]==='c'?sel.slice(2):L[sel.slice(2)].ck);
+  $('#tree').innerHTML=node('all','all','Alle Länder',D.length)+C.map(c=>{
+    const n=D.filter(s=>L[s.lg].ck===c.k).length;
+    return node('c:'+c.k,c.k,c.n,n)+`<div class="sub">${c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join('')}</div>`}).join('');
+  const c=C.find(c=>c.k===curC);
+  $('#subs').innerHTML=c?node('c:'+c.k,'','Alle Ligen',D.filter(s=>L[s.lg].ck===c.k).length)+c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join(''):'';
+  $('#subs').hidden=!c;
+}
+
+function card(s){
+  const v=seen.has(keyOf(s));
+  return `<article class="card${v?' seen':''}">
+    <button class="open" data-id="${s.id}" aria-label="Steckbrief ${esc(s.name)}">
+      ${P[s.name]?`<div class="ph">${img(s)}${s.isNew?'<span class="tag new">Aufsteiger</span>':''}</div>`:''}
+      <div class="body">
+        <span class="meta">${esc(s.city)} · ${esc(L[s.lg].n)}</span>
+        <h3>${esc(s.name)}</h3>
+        <span>${esc(s.club)}</span>
+        <span class="cap"><span class="t"><i style="width:${(s.cap/MAX*100).toFixed(1)}%"></i></span><b>${fmt(s.cap)}</b></span>
+      </div>
+    </button>
+    <div class="row"><span>${s.isNew&&!P[s.name]?'<span class="tag new">Aufsteiger</span> ':''}${s.nat?'<span class="tag nat">Nationalstadion</span> ':''}<span class="tag">seit ${s.year}</span></span>
+      <button class="seenbtn" data-seen="${s.id}" aria-pressed="${v}">${v?'✓ Besucht':'Besucht?'}</button></div>
+  </article>`;
+}
+
+function list(){
+  const q=$('#q').value.trim().toLocaleLowerCase('de');
+  const onlyNew=$('#onlyNew').checked,onlySeen=$('#onlySeen').checked;
+  const inSel=s=>sel==='all'||(sel[0]==='c'?L[s.lg].ck===sel.slice(2):inL(s,sel.slice(2)));
+  const r=D.filter(s=>inSel(s)&&(!onlyNew||s.isNew)&&(!onlySeen||seen.has(keyOf(s)))&&
+    (!q||(s.name+' '+s.club+' '+s.city+' '+L[s.lg].c+' '+L[s.lg].n+' '+(X[s.name]?.[0]||'')).toLocaleLowerCase('de').includes(q)));
+  const f={cap:(a,b)=>b.cap-a.cap,capa:(a,b)=>a.cap-b.cap,old:(a,b)=>a.year-b.year,young:(a,b)=>b.year-a.year,name:(a,b)=>a.name.localeCompare(b.name,'de')}[$('#sort').value];
+  r.sort(f);
+  $('#count').innerHTML=`<b>${r.length}</b> von ${D.length} Stadien`;
+  const sc=D.filter(s=>seen.has(keyOf(s))).length;
+  $('#seencount').innerHTML=`Besucht: <b>${sc}</b> von ${D.length}`;
+  $('#progbar').style.width=(sc/D.length*100)+'%';
+  if(!r.length){$('#out').innerHTML='<p class="empty">Kein Stadion passt zu dieser Auswahl.</p>';return;}
+  $('#out').innerHTML=C.map(c=>{
+    const cr=r.filter(s=>L[s.lg].ck===c.k);if(!cr.length)return '';
+    return `<section class="grp"><div class="gh"><span class="flag f-${c.k}"></span><h2>${esc(c.n)}</h2><span>${cr.length} Stadien</span></div>`+
+      c.leagues.filter(l=>sel[0]!=='l'||l.k===sel.slice(2)).map(l=>{const lr=cr.filter(s=>inL(s,l.k));return lr.length?`<h3 class="lh">${isN(l.k)?'National- und Staatsstadien':esc(l.n)+' · 1. Liga'}</h3><div class="grid">${lr.map(card).join('')}</div>`:''}).join('')+'</section>';
+  }).join('');
+}
+
+function ranks(){
+  $('#top').innerHTML=[...D].sort((a,b)=>b.cap-a.cap).slice(0,10).map((s,i)=>`<div class="rk"><span class="n">${i+1}</span>
+    <span class="l"><span><b>${esc(s.name)}</b> · ${esc(s.city)}</span><span>${fmt(s.cap)}</span></span>
+    <span class="t"><i style="width:${(s.cap/MAX*100).toFixed(1)}%"></i></span></div>`).join('');
+  const av=Object.entries(L).filter(([k])=>!isN(k)).map(([k,v])=>{const a=D.filter(s=>s.lg===k);return [v.n+' · '+v.c,Math.round(a.reduce((x,s)=>x+s.cap,0)/a.length)]}).sort((a,b)=>b[1]-a[1]);
+  const m=av[0][1];
+  $('#leagues').innerHTML=av.map(([n,c],i)=>`<div class="rk lg"><span class="n">${i+1}</span>
+    <span class="l"><b>${esc(n)}</b><span>Ø ${fmt(c)}</span></span>
+    <span class="t"><i style="width:${(c/m*100).toFixed(1)}%"></i></span></div>`).join('');
+}
+
+const dlg=$('#dlg');let cur=null;
+function show(s){
+  cur=s;const p=P[s.name],x=X[s.name]||['',''],[rk,of]=rankIn[s.id]||[0,0];
+  $('#dimg').innerHTML=p?`<img src="${esc(p[0])}" alt="${esc(s.name)}"><small>Foto: ${esc(p[1]||'unbekannt')} · ${esc(p[2])} · <a href="${esc(p[3])}" target="_blank" rel="noopener">Quelle</a></small>`:'';
+  $('#dimg').hidden=!p;
+  $('#dt').textContent=s.name;
+  $('#ds').textContent=s.club+' · '+s.city+', '+L[s.lg].c;
+  $('#df').innerHTML=[[fmt(s.cap),'Plätze'],[s.year,'eröffnet'],...(rk?[[`${rk}. von ${of}`,'Größe in der Liga']]:[]),[new Date().getFullYear()-s.year+' J.','Alter']]
+    .map(([b,t])=>`<div><b>${esc(b)}</b><span>${t}</span></div>`).join('');
+  $('#di').innerHTML=[['Land',L[s.lg].c],[isN(s.lg)?'Art':'Liga',isN(s.lg)?'National- bzw. Staatsstadion':L[s.lg].n+(s.isNew?' (Aufsteiger)':'')+(s.nat?' · auch Nationalstadion':'')],[isN(s.lg)?'Nutzer':'',isN(s.lg)?s.club:''],['Spitzname',x[0]],['Großereignisse',x[1]]]
+    .filter(r=>r[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#dn').textContent=s.note;
+  $('#dmap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.name+' '+s.city);
+  $('#dwiki').href=p&&p[4]?'https://en.wikipedia.org/wiki/'+encodeURIComponent(p[4].replace(/ /g,'_')):'https://de.wikipedia.org/w/index.php?search='+encodeURIComponent(s.name);
+  seenLabel();
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  dlg.scrollTop=0;
+}
+function seenLabel(){$('#dseen').textContent=seen.has(keyOf(cur))?'✓ Besucht – zurücknehmen':'Als besucht markieren';}
+function toggle(s){const k=keyOf(s);seen.has(k)?seen.delete(k):seen.add(k);save();}
+
+document.querySelector('nav.tree').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;sel=b.dataset.sel;try{localStorage.setItem('stadien-auswahl',sel)}catch(x){}tree();list();});
+['#q','#sort','#onlyNew','#onlySeen'].forEach(id=>$(id).addEventListener('input',list));
+$('#out').addEventListener('click',e=>{
+  const t=e.target.closest('[data-seen]');
+  if(t){toggle(D.find(s=>s.id===t.dataset.seen));list();return;}
+  const o=e.target.closest('[data-id]');
+  if(o)show(D.find(s=>s.id===o.dataset.id));
+});
+$('#dseen').addEventListener('click',()=>{toggle(cur);seenLabel();list();});
+$('#dx').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+
+tree();list();ranks();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
