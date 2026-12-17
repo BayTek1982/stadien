@@ -154,6 +154,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .grp.zu{margin-bottom:6px}
 .fold{display:flex;gap:8px;margin-left:auto}
 .fold button{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
+.fold button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--panel2,var(--panel))}
 .fold button:hover{border-color:var(--acc);color:var(--acc)}
 .gh h2{font-size:26px;font-weight:800}
 .gh .flag{width:30px;height:20px}
@@ -273,7 +274,7 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
       <label class="tog"><input type="checkbox" id="onlyNew"> Nur Aufsteiger</label>
       <label class="tog"><input type="checkbox" id="onlySeen"> Nur besuchte</label>
     </div>
-    <div class="status"><span id="count"></span><span class="fold"><button id="openall" type="button">Alle aufklappen</button><button id="closeall" type="button">Alle zuklappen</button></span><span id="seencount"></span></div>
+    <div class="status"><span id="count"></span><span class="fold"><button id="rankbtn" type="button" aria-pressed="false">Rangliste nach Größe</button><button id="openall" type="button">Alle aufklappen</button><button id="closeall" type="button">Alle zuklappen</button></span><span id="seencount"></span></div>
     <div class="prog"><i id="progbar" style="width:0"></i></div>
     <div id="out"></div>
   </main>
@@ -1431,6 +1432,9 @@ const keyOf=s=>s.lg+'|'+s.name;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...seen]))}catch(e){}};
 // Auswahl: 'all', Land 'c:de' oder Liga 'l:de'
 let sel='all';
+let rankAll=false;try{rankAll=localStorage.getItem('stadien-rang')==='1'}catch(e){}
+const setRank=v=>{rankAll=v;try{localStorage.setItem('stadien-rang',v?'1':'0')}catch(e){}};
+const ranked=()=>sel==='all'&&rankAll;
 try{sel=localStorage.getItem('stadien-auswahl')||'all'}catch(e){}
 if(!/^(all|c:[a-z]{2,3}|l:[a-z]{2,3}(-n)?)$/.test(sel)||(sel!=='all'&&!L[sel.slice(2)]&&!C.some(c=>c.k===sel.slice(2))))sel='all';
 const MAX=Math.max(...D.map(s=>s.cap));
@@ -1445,7 +1449,7 @@ const img=(s,cls)=>P[s.name]?`<img ${isrc(P[s.name][0])} alt="${esc(s.name)}" lo
 $('#nums').innerHTML=[[D.length,'Stadien'],[nClubs(clubsOf(D)),'Vereine'],[C.length,'Länder'],[fmt(D.reduce((a,s)=>a+s.cap,0)),'Plätze']]
   .map(([v,l])=>`<div>${v}<span>${l}</span></div>`).join('');
 $('#mosaic').hidden=!Object.keys(P).length;
-$('#mosaic').innerHTML=['Signal Iduna Park','Santiago Bernabéu','RAMS Park'].map(n=>D.find(s=>s.name===n)).filter(Boolean)
+$('#mosaic').innerHTML=['Allianz Arena','Tüpraş Stadyumu','Wembley Stadium'].map(n=>D.find(s=>s.name===n)).filter(Boolean)
   .map(s=>`<figure>${img(s)}<figcaption>${esc(s.name)}</figcaption></figure>`).join('');
 
 let navOpen=new Set();
@@ -1460,7 +1464,7 @@ document.querySelector('nav.tree').addEventListener('click',e=>{
 function tree(){
   const node=(id,flag,label,count)=>`<button class="node" data-sel="${id}" aria-current="${sel===id}">${flag?`<span class="flag f-${flag}"></span>`:''}${esc(label)}<span class="c">${count}</span></button>`;
   const curC=sel==='all'?null:(sel[0]==='c'?sel.slice(2):L[sel.slice(2)].ck);
-  $('#tree').innerHTML=`<div class="navfold"><button type="button" data-navall="1">Alle auf</button><button type="button" data-navall="0">Alle zu</button></div>`+node('all','all','Alle Länder',D.length)+C.map(c=>{
+  $('#tree').innerHTML=`<div class="navfold"><button type="button" data-navall="1">Alle auf</button><button type="button" data-navall="0">Alle zu</button></div>`+node('all','all','Alle Länder'+(ranked()?' ↓':''),D.length)+C.map(c=>{
     const n=D.filter(s=>L[s.lg].ck===c.k).length;
     const auf=navOpen.has(c.k)||c.k===curC;
     return `<div class="crow">${node('c:'+c.k,c.k,c.n,n)}<button class="tg" type="button" data-tg="${c.k}" aria-expanded="${auf}" aria-label="${esc(c.n)} ${auf?'zuklappen':'aufklappen'}">▾</button></div><div class="sub"${auf?'':' hidden'}>${c.leagues.map(l=>node('l:'+l.k,'',l.n,D.filter(s=>inL(s,l.k)).length)).join('')}</div>`}).join('');
@@ -1475,7 +1479,7 @@ function card(s){
     <button class="open" data-id="${s.id}" aria-label="Steckbrief ${esc(s.name)}">
       ${P[s.name]?`<div class="ph">${img(s)}${s.isNew?'<span class="tag new">Aufsteiger</span>':''}</div>`:''}
       <div class="body">
-        <span class="meta">${esc(s.city)} · ${esc(L[s.lg].n)}</span>
+        <span class="meta">${esc(s.city)} · ${esc(ranked()?L[s.lg].c:L[s.lg].n)}</span>
         <h3>${esc(s.name)}</h3>
         <span>${esc(s.club)}</span>
         <span class="cap"><span class="t"><i style="width:${(s.cap/MAX*100).toFixed(1)}%"></i></span><b>${fmt(s.cap)}</b></span>
@@ -1506,6 +1510,9 @@ function list(){
   $('#seencount').innerHTML=`Besucht: <b>${sc}</b> von ${D.length}`;
   $('#progbar').style.width=(sc/D.length*100)+'%';
   if(!r.length){$('#out').innerHTML='<p class="empty">Kein Stadion passt zu dieser Auswahl.</p>';return;}
+  $('#rankbtn').setAttribute('aria-pressed',ranked());$('#rankbtn').textContent=ranked()?'Nach Ländern ordnen':'Rangliste nach Größe';
+  $('#openall').hidden=$('#closeall').hidden=ranked();
+  if(ranked()){$('#out').innerHTML=`<h3 class="lh">Alle Stadien · ${({cap:'größte zuerst',capa:'kleinste zuerst',old:'älteste zuerst',young:'neueste zuerst',name:'A–Z'})[$('#sort').value]}</h3><div class="grid">${r.map(card).join('')}</div>`;return;}
   $('#out').innerHTML=C.map(c=>{
     const cr=r.filter(s=>L[s.lg].ck===c.k);if(!cr.length)return '';
     const zu=closed.has(c.k);
@@ -1546,7 +1553,8 @@ function show(s){
 function seenLabel(){$('#dseen').textContent=seen.has(keyOf(cur))?'✓ Besucht – zurücknehmen':'Als besucht markieren';}
 function toggle(s){const k=keyOf(s);seen.has(k)?seen.delete(k):seen.add(k);save();}
 
-document.querySelector('nav.tree').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;sel=b.dataset.sel;try{localStorage.setItem('stadien-auswahl',sel)}catch(x){}tree();list();});
+document.querySelector('nav.tree').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;if(b.dataset.sel==='all')setRank(sel==='all'?!rankAll:true);sel=b.dataset.sel;try{localStorage.setItem('stadien-auswahl',sel)}catch(x){}tree();list();});
+$('#rankbtn').addEventListener('click',()=>{if(sel!=='all'){sel='all';try{localStorage.setItem('stadien-auswahl',sel)}catch(x){}setRank(true)}else setRank(!rankAll);tree();list();});
 ['#q','#sort','#onlyNew','#onlySeen'].forEach(id=>$(id).addEventListener('input',list));
 $('#out').addEventListener('click',e=>{
   const g=e.target.closest('[data-cc]');
