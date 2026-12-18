@@ -3,8 +3,8 @@
 <head><script>/* Zurück zur Kompass-Startseite nur zeigen, wenn man von dort kommt (geteilte Links bleiben eigenständig) */(function(){var h=document.documentElement;try{var k="kompassVonStart";if(/^https:\/\/start\.kompassapps\.de/.test(document.referrer))sessionStorage.setItem(k,"1");if(sessionStorage.getItem(k)!=="1")h.classList.add("ohne-start")}catch(e){h.classList.add("ohne-start")}})();</script><style>.ohne-start a[href^="https://start.kompassapps.de"]{display:none!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stadien der ersten Ligen</title>
-<meta name="claude:search" content="Eine Stadion-App mit Fotos aller Spielstätten der ersten Ligen in Deutschland, der Türkei, England, Spanien, Italien und Frankreich für die Saison 2026/27. Man wählt Land und Liga wie Ordner, sucht nach Verein oder Stadt, öffnet Steckbriefe mit Kapazität, Baujahr, Spitzname und Großereignissen und hakt besuchte Stadien ab wie ein Groundhopper. Dunkles Design mit blauem Akzent.">
+<title>Weltstadien</title>
+<meta name="claude:search" content="Eine Stadion-App mit Fotos der Spielstätten der Fußballligen aus 78 Ländern, von Deutschland, der Türkei, England, Spanien, Italien und Frankreich bis Asien, Afrika und Amerika für die Saison 2026/27. Man wählt Land und Liga wie Ordner, sucht nach Verein oder Stadt, öffnet Steckbriefe mit Kapazität, Baujahr, Spitzname und Großereignissen und hakt besuchte Stadien ab wie ein Groundhopper. Dunkles Design mit blauem Akzent.">
 <meta name="theme-color" content="#0a0d12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -262,8 +262,8 @@ footer{padding:26px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
 <header><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;padding-top:12px"><a class="kz-zurueck" href="https://start.kompassapps.de" aria-label="Zurück zur Startseite">‹<span class="kzt"> Zurück</span></a><span class="thema" style="margin-left:auto"></span></div>
   <div class="wrap hero">
     <div>
-      <h1>Stadien der ersten Ligen</h1>
-      <p>Alle Spielstätten der ersten Ligen in 78 Ländern auf fünf Kontinenten – Saison 2026/27 – dazu die großen National- und Staatsstadien. Nach Land und Liga sortiert, mit Steckbrief zu jedem Stadion.</p>
+      <h1>Weltstadien</h1>
+      <p>Alle Spielstätten der ersten und zweiten Ligen in 78 Ländern auf fünf Kontinenten – Saison 2026/27 – dazu die großen National- und Staatsstadien. Nach Land und Liga sortiert, mit Steckbrief zu jedem Stadion.</p>
       <div class="nums" id="nums"></div>
     </div>
     <div class="mosaic" id="mosaic"></div>

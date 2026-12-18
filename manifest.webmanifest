@@ -1,7 +1,7 @@
 {
- "name": "Stadien der ersten Ligen",
- "short_name": "Stadien",
- "description": "Alle Stadien der ersten Ligen und Nationalstadien in Deutschland, der Türkei, England, Spanien, Italien und Frankreich",
+ "name": "Weltstadien",
+ "short_name": "Weltstadien",
+ "description": "Stadien der Fußballligen und Nationalstadien aus 78 Ländern weltweit",
  "lang": "de",
  "start_url": "./",
  "scope": "./",

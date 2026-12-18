@@ -1,4 +1,4 @@
-# Stadien der ersten Ligen
+# Weltstadien
 
 https://stadien.kompassapps.de
 
